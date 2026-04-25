@@ -1,0 +1,153 @@
+<!DOCTYPE html><html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Al-Qur'an Premium</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>tailwind.config={darkMode:'class',theme:{extend:{colors:{gold:'#d4af37',dark:'#0a0a0a'},fontFamily:{ar:['Amiri','serif'],sans:['Inter','sans-serif']}}}}</script>
+    <style>
+        body { font-family: 'Inter', sans-serif; transition: 0.3s; } .ar { font-family: 'Amiri', serif; direction: rtl; line-height: 2.2; }
+        ::-webkit-scrollbar { width: 5px; } ::-webkit-scrollbar-thumb { background: #d4af37; border-radius: 5px; }
+        .gl { background: rgba(255,255,255,0.85); backdrop-filter: blur(10px); } .dark .gl { background: rgba(10,10,10,0.85); }
+        .play { background: rgba(212,175,55,0.1); border-color: #d4af37 !important; transform: scale(1.02); }
+        #ptr { transition: transform 0.2s ease-out; }
+    </style>
+</head>
+<body class="bg-[#faf8f5] text-gray-800 dark:bg-dark dark:text-gray-200 h-screen flex flex-col overflow-hidden">
+
+    <!-- Header -->
+    <header class="gl fixed w-full z-40 px-6 py-4 border-b border-gray-200 dark:border-gray-800 flex justify-between items-center shadow-sm">
+        <b class="text-gold text-xl tracking-wide"><i class="fas fa-quran mr-2"></i>Qur'an Premium</b>
+        <div class="flex gap-4 text-gray-500">
+            <button onclick="toggle('sb')" class="hover:text-gold"><i class="fas fa-bars text-xl"></i></button>
+            <button onclick="toggle('qb')" class="hover:text-gold"><i class="fas fa-compass text-xl"></i></button>
+            <button onclick="document.documentElement.classList.toggle('dark')" class="hover:text-gold"><i class="fas fa-moon text-xl"></i></button>
+        </div>
+    </header>
+
+    <!-- Sidebar -->
+    <div id="sb" class="fixed inset-y-0 left-0 w-80 bg-white dark:bg-[#111] z-50 transform -translate-x-full transition-transform flex flex-col border-r border-gold/20 shadow-2xl">
+        <div class="p-6 pt-20 border-b border-gray-200 dark:border-gray-800">
+            <div class="flex justify-between items-center mb-4"><h2 class="font-semibold text-lg">Daftar Surat</h2><button onclick="toggle('sb')" class="text-red-500"><i class="fas fa-times"></i></button></div>
+            <input type="text" id="src" placeholder="Cari Surat..." class="w-full bg-gray-100 dark:bg-dark border border-gray-200 dark:border-gray-800 rounded-lg p-2 outline-none text-sm focus:border-gold">
+        </div>
+        <div id="list" class="flex-1 overflow-y-auto p-2"></div>
+    </div>
+
+    <!-- Main -->
+    <main id="main" class="flex-1 overflow-y-auto pt-24 pb-32 px-4 md:px-10 scroll-smooth">
+        <!-- Welcome & Countdown -->
+        <div id="welc" class="max-w-md mx-auto text-center mt-10">
+            <i class="fas fa-book-open text-6xl text-gold mb-4 opacity-80"></i>
+            <h1 class="text-2xl mb-8 text-gray-500">Pilih surat untuk membaca</h1>
+            <div class="gl p-6 rounded-2xl border border-gold/20 shadow-lg">
+                <h3 class="text-gold font-medium mb-3"><i class="fas fa-moon"></i> Menuju Ramadhan 1448 H</h3>
+                <div id="cd" class="text-xl md:text-2xl font-bold tracking-widest text-gray-800 dark:text-white">Memuat...</div>
+            </div>
+        </div>
+        <!-- Content -->
+        <div id="cnt" class="hidden max-w-4xl mx-auto">
+            <h1 id="sAr" class="ar text-5xl md:text-6xl text-gold text-center mb-2 font-bold"></h1>
+            <h2 id="sId" class="text-center text-xl tracking-widest uppercase mb-10 text-gray-500"></h2>
+            <div id="ayahs" class="space-y-6"></div>
+        </div>
+    </main>
+
+    <!-- Qibla Modal -->
+    <div id="qb" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white dark:bg-[#111] p-8 rounded-3xl w-full max-w-sm text-center border border-gold/20 relative shadow-2xl">
+            <button onclick="toggle('qb')" class="absolute top-4 right-4 text-gray-500"><i class="fas fa-times"></i></button>
+            <h2 class="text-gold text-xl font-bold mb-2"><i class="fas fa-kaaba"></i> Kompas Kiblat</h2>
+            <p id="qInfo" class="text-xs text-gray-400 mb-6">Mencari lokasi & sensor...</p>
+            <div class="relative w-48 h-48 mx-auto rounded-full border-4 border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-dark flex justify-center items-center shadow-inner mb-6">
+                <div class="absolute inset-2 rounded-full border border-dashed border-gray-300 dark:border-gray-700"></div>
+                <div id="dial" class="absolute inset-0 flex flex-col justify-between py-2 text-[10px] font-bold text-gray-400"><span class="text-red-500">U</span><span>S</span></div>
+                <div id="ptr" class="absolute inset-0 flex justify-center pt-4 z-20"><div class="flex flex-col items-center"><i class="fas fa-chevron-up text-gold text-3xl"></i><div class="w-1 h-16 bg-gradient-to-b from-gold to-transparent"></div></div></div>
+            </div>
+            <button onclick="initQibla()" class="w-full py-2 bg-gold/10 text-gold rounded-full border border-gold/30 hover:bg-gold hover:text-white transition">Aktifkan Kompas</button>
+        </div>
+    </div>
+
+    <!-- Player -->
+    <div id="plyr" class="fixed bottom-0 w-full gl transform translate-y-full transition-transform z-40 border-t border-gold/20 shadow-[0_-10px_30px_rgba(0,0,0,0.1)]">
+        <div id="prog" class="h-1 bg-gold w-0 transition-all"></div>
+        <div class="max-w-4xl mx-auto h-20 px-6 flex justify-between items-center">
+            <div class="w-1/3 truncate"><div id="pT" class="font-medium truncate">Ayat</div><div class="text-xs text-gray-500">Mishary Alafasy</div></div>
+            <div class="w-1/3 flex justify-center gap-6">
+                <button onclick="play(curr-1)" class="hover:text-gold"><i class="fas fa-backward-step"></i></button>
+                <button onclick="aud.paused?aud.play():aud.pause()" id="pB" class="w-12 h-12 bg-gold text-white rounded-full flex justify-center items-center hover:scale-105"><i class="fas fa-play ml-1"></i></button>
+                <button onclick="play(curr+1)" class="hover:text-gold"><i class="fas fa-forward-step"></i></button>
+            </div>
+            <div class="w-1/3 flex justify-end"><button onclick="stop()" class="hover:text-red-500"><i class="fas fa-xmark text-xl"></i></button></div>
+        </div>
+    </div>
+
+<script>
+    const $ = id => document.getElementById(id), api = 'https://api.alquran.cloud/v1';
+    let S=[], A=[], curr=-1, aud=new Audio(), sName='';
+
+    // Init & Events
+    fetch(`${api}/surah`).then(r=>r.json()).then(d=>{ S=d.data; renderS(S) });
+    $('src').oninput = e => renderS(S.filter(s=>s.englishName.toLowerCase().includes(e.target.value.toLowerCase())));
+    aud.onended = () => play(curr+1);
+    aud.ontimeupdate = () => $('prog').style.width = `${(aud.currentTime/aud.duration)*100}%`;
+    aud.onplay = () => syncUI(true); aud.onpause = () => syncUI(false);
+
+    // Ramadan Countdown
+    setInterval(()=>{
+        let d = new Date('2027-03-09T00:00:00').getTime() - Date.now();
+        $('cd').innerHTML = d<0 ? 'Ramadhan Tiba!' : `${Math.floor(d/864e5)}H : ${Math.floor(d%864e5/36e5)}J : ${Math.floor(d%36e5/6e4)}M : ${Math.floor(d%6e4/1e3)}D`;
+    }, 1000);
+
+    // Utils
+    const toggle = id => $(id).classList.toggle(id=='sb'?'-translate-x-full':'hidden');
+    const renderS = l => $('list').innerHTML = l.map(s=>`
+        <div onclick="load(${s.number},'${s.englishName}','${s.name}')" class="flex justify-between p-3 border-b border-gray-100 dark:border-gray-800 hover:bg-gold/10 cursor-pointer transition rounded-lg">
+            <div class="flex items-center gap-3"><span class="w-8 h-8 flex justify-center items-center bg-gray-100 dark:bg-[#222] rounded-full text-xs text-gold">${s.number}</span>
+            <div class="text-sm font-medium">${s.englishName}</div></div><div class="ar text-gold">${s.name}</div>
+        </div>`).join('');
+
+    // Load Surah
+    async function load(id, nEn, nAr) {
+        toggle('sb'); stop(); sName = nEn; $('welc').classList.add('hidden'); $('cnt').classList.remove('hidden');
+        $('ayahs').innerHTML = `<div class="text-center text-gold my-10"><i class="fas fa-spinner fa-spin text-3xl"></i></div>`;
+        let d = (await(await fetch(`${api}/surah/${id}/editions/quran-uthmani,id.indonesian,ar.alafasy`)).json()).data;
+        A = d[0].ayahs.map((a,i)=>({n:a.numberInSurah, t:a.text.replace('بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',id!=1&&id!=9&&i==0?'':'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ'), id:d[1].ayahs[i].text, aud:d[2].ayahs[i].audio}));
+        $('sAr').innerText = nAr; $('sId').innerText = nEn;
+        $('ayahs').innerHTML = (id!=1&&id!=9?`<div class="ar text-4xl text-center mb-8">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>`:'') + 
+            A.map((a,i)=>`<div id="a${i}" class="bg-white dark:bg-[#151515] p-6 rounded-2xl border border-gray-100 dark:border-gray-800 transition duration-300 relative">
+            <div class="flex justify-between items-center mb-4"><span class="w-8 h-8 rounded-full bg-gold/10 text-gold flex justify-center items-center text-sm">${a.n}</span>
+            <button onclick="play(${i})" class="text-gray-400 hover:text-gold"><i id="i${i}" class="fas fa-play"></i></button></div>
+            <div class="ar text-3xl md:text-4xl text-right mb-4">${a.t}</div><div class="text-sm text-gray-500 border-t border-gray-100 dark:border-gray-800 pt-3">${a.id}</div></div>`).join('');
+        $('main').scrollTo(0,0);
+    }
+
+    // Audio Player
+    function play(i) {
+        if(i<0 || i>=A.length) return stop();
+        if(curr==i && !aud.paused) return aud.pause();
+        if(curr!=-1) $(`a${curr}`).classList.remove('play');
+        curr=i; $('plyr').classList.remove('translate-y-full'); $('pT').innerText=`${sName} : Ayat ${A[i].n}`;
+        aud.src=A[i].aud; aud.play(); $(`a${i}`).classList.add('play');
+        let el = $(`a${i}`), c = $('main'); c.scrollTo({top: el.offsetTop-(c.clientHeight/2)+(el.clientHeight/2), behavior:'smooth'});
+    }
+    function stop() { aud.pause(); if(curr!=-1)$(`a${curr}`).classList.remove('play'); curr=-1; $('plyr').classList.add('translate-y-full'); syncUI(false); }
+    function syncUI(p) { $('pB').innerHTML = p?'<i class="fas fa-pause"></i>':'<i class="fas fa-play ml-1"></i>'; if(curr!=-1)$(`i${curr}`).className=p?'fas fa-pause text-gold':'fas fa-play'; }
+
+    // Qibla (Kaaba: 21.4225 N, 39.8262 E)
+    function initQibla() {
+        $('qInfo').innerText = "Mendapatkan lokasi...";
+        navigator.geolocation.getCurrentPosition(p=>{
+            let lat = p.coords.latitude*(Math.PI/180), lng = p.coords.longitude*(Math.PI/180);
+            let y = Math.sin(0.695-lng)*Math.cos(0.373), x = Math.cos(lat)*Math.sin(0.373)-Math.sin(lat)*Math.cos(0.373)*Math.cos(0.695-lng);
+            let qA = ((Math.atan2(y, x)*180/Math.PI)+360)%360;
+            
+            let ev = e => { let h = e.webkitCompassHeading||Math.abs(e.alpha-360); $('dial').style.transform=`rotate(${-h}deg)`; $('ptr').style.transform=`rotate(${qA-h}deg)`; };
+            if(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') {
+                DeviceOrientationEvent.requestPermission().then(s=>{ if(s==='granted'){ window.addEventListener('deviceorientation', ev); $('qInfo').innerText=`Arah Kiblat: ${qA.toFixed(1)}°`; }});
+            } else { window.addEventListener('deviceorientationabsolute', ev); window.addEventListener('deviceorientation', ev); $('qInfo').innerText=`Arah Kiblat: ${qA.toFixed(1)}°`; }
+        }, ()=> $('qInfo').innerText="Izinkan GPS!");
+    }
+</script>
+</body></html>
